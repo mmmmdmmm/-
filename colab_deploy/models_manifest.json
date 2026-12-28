@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "description": "Verified open-source FLUX.1 + Wan 2.2 manifest with L4 (24GB) / A100 (40GB-80GB) dual-tier presets.",
+  "gpu_tiers": {
+    "L4": {
+      "vram_gb": 24,
+      "min_vram_gb": 20,
+      "recommended_image_model": "flux1-schnell",
+      "recommended_video_model": "wan2.2-ti2v-5b",
+      "default_precision": "fp8_or_bf16_offload",
+      "notes": "Colab L4 (24GB): use CPU offload + FP8/BF16 mixed precision to avoid OOM."
+    },
+    "A100-40G": {
+      "vram_gb": 40,
+      "min_vram_gb": 36,
+      "recommended_image_model": "flux1-schnell",
+      "recommended_video_model": "wan2.2-i2v-a14b",
+      "default_precision": "bf16_offload",
+      "notes": "Colab A100 40GB: full BF16 FLUX.1 without offload; Wan2.2-I2V-A14B with model CPU offload."
+    },
+    "A100-80G": {
+      "vram_gb": 80,
+      "min_vram_gb": 72,
+      "recommended_image_model": "flux1-dev",
+      "recommended_video_model": "wan2.2-i2v-a14b",
+      "default_precision": "bf16",
+      "notes": "Colab A100 80GB / H100: full BF16 with minimal or no offload."
+    }
+  },
+  "models": {
+    "flux1-schnell": {
+      "task": "image",
+      "repo_id": "black-forest-labs/FLUX.1-schnell",
+      "modelscope_id": "AI-ModelScope/FLUX.1-schnell",
+      "license": "Apache-2.0",
+      "gated": false,
+      "estimated_disk_gb": 24,
+      "pipeline_class": "FluxPipeline",
+      "required_files": [
+        "model_index.json",
+        "vae/config.json",
+        "transformer/config.json",
+        "text_encoder/config.json",
+        "text_encoder_2/config.json"
+      ],
+      "profiles": {
+        "L4": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "fp8",
+          "offload": "model_cpu_offload",
+          "steps": 4,
+          "guidance_scale": 0.0,
+          "resolution": [1024, 576]
+        },
+        "A100-40G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "none",
+          "offload": "none",
+          "steps": 4,
+          "guidance_scale": 0.0,
+          "resolution": [1280, 720]
+        },
+        "A100-80G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "none",
+          "offload": "none",
+          "steps": 4,
+          "guidance_scale": 0.0,
+          "resolution": [1344, 768]
+        }
+      }
+    },
+    "flux1-dev": {
+      "task": "image",
+      "repo_id": "black-forest-labs/FLUX.1-dev",
+      "modelscope_id": "AI-ModelScope/FLUX.1-dev",
+      "license": "FLUX.1-dev-Non-Commercial",
+      "gated": true,
+      "estimated_disk_gb": 24,
+      "pipeline_class": "FluxPipeline",
+      "required_files": [
+        "model_index.json",
+        "vae/config.json",
+        "transformer/config.json",
+        "text_encoder/config.json",
+        "text_encoder_2/config.json"
+      ],
+      "profiles": {
+        "L4": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "fp8",
+          "offload": "model_cpu_offload",
+          "steps": 28,
+          "guidance_scale": 3.5,
+          "resolution": [1024, 576]
+        },
+        "A100-40G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "none",
+          "offload": "none",
+          "steps": 30,
+          "guidance_scale": 3.5,
+          "resolution": [1280, 720]
+        },
+        "A100-80G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "none",
+          "offload": "none",
+          "steps": 35,
+          "guidance_scale": 3.5,
+          "resolution": [1344, 768]
+        }
+      }
+    },
+    "wan2.2-ti2v-5b": {
+      "task": "video",
+      "modes": ["t2v", "i2v"],
+      "repo_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "modelscope_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "license": "Apache-2.0",
+      "gated": false,
+      "estimated_disk_gb": 16,
+      "pipeline_class": "WanImageToVideoPipeline",
+      "t2v_pipeline_class": "WanPipeline",
+      "required_files": [
+        "model_index.json",
+        "vae/config.json",
+        "transformer/config.json",
+        "text_encoder/config.json",
+        "scheduler/scheduler_config.json"
+      ],
+      "profiles": {
+        "L4": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "fp8",
+          "offload": "model_cpu_offload",
+          "steps": 30,
+          "guidance_scale": 5.0,
+          "fps": 24,
+          "num_frames": 81,
+          "resolution": [1280, 704]
+        },
+        "A100-40G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "none",
+          "offload": "model_cpu_offload",
+          "steps": 40,
+          "guidance_scale": 5.0,
+          "fps": 24,
+          "num_frames": 121,
+          "resolution": [1280, 704]
+        },
+        "A100-80G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "none",
+          "offload": "none",
+          "steps": 50,
+          "guidance_scale": 5.0,
+          "fps": 24,
+          "num_frames": 121,
+          "resolution": [1280, 704]
+        }
+      }
+    },
+    "wan2.2-i2v-a14b": {
+      "task": "video",
+      "modes": ["i2v"],
+      "repo_id": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "modelscope_id": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "license": "Apache-2.0",
+      "gated": false,
+      "estimated_disk_gb": 56,
+      "pipeline_class": "WanImageToVideoPipeline",
+      "required_files": [
+        "model_index.json",
+        "vae/config.json",
+        "transformer/config.json",
+        "transformer_2/config.json",
+        "text_encoder/config.json",
+        "scheduler/scheduler_config.json"
+      ],
+      "profiles": {
+        "L4": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "fp8",
+          "offload": "sequential_cpu_offload",
+          "steps": 25,
+          "guidance_scale": 3.5,
+          "fps": 16,
+          "num_frames": 49,
+          "resolution": [832, 480],
+          "warning": "27B MoE on 24GB L4 requires FP8 + sequential offload; wan2.2-ti2v-5b is faster on L4."
+        },
+        "A100-40G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "fp8",
+          "offload": "model_cpu_offload",
+          "steps": 35,
+          "guidance_scale": 3.5,
+          "fps": 16,
+          "num_frames": 81,
+          "resolution": [1280, 720]
+        },
+        "A100-80G": {
+          "dtype": "bfloat16",
+          "quantize_transformer": "none",
+          "offload": "model_cpu_offload",
+          "steps": 40,
+          "guidance_scale": 3.5,
+          "fps": 16,
+          "num_frames": 81,
+          "resolution": [1280, 720]
+        }
+      }
+    }
+  }
+}
